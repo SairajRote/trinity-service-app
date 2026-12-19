@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trinity Engineering Solutions - Zero Breakdown</title>
+<meta name="theme-color" content="#14212e">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="brand">TRINITY ENGINEERING SOLUTIONS</div><a href="tel:9604959673">Call</a></header>
+
+<div class="hero">
+  <h1>Zero breakdown. Fast help.</h1>
+  <p>Machine stopped? Tell us what happened. The nearest available technician is alerted straight away.</p>
+  <a class="btn main" href="#report">Report a breakdown</a><a class="btn alt" href="#track">Track a request</a>
+</div>
+
+<section id="about">
+  <h2>About us</h2>
+  <p>Trinity Engineering Solutions is a Pune-based maintenance partner for CNC, VMC, HMC, SPM, grinding, hobbing, shaping and shaving machines.</p>
+  <p>Our experienced team prioritises safety, plans every job properly and delivers timely, cost-effective solutions that reduce downtime and extend machine life.</p>
+</section>
+
+<section id="services" class="band" style="max-width:none"><div style="max-width:720px;margin:auto">
+  <h2>Our services</h2>
+  <ul class="services">
+    <li>Preventive &amp; predictive maintenance</li>
+    <li>Breakdown maintenance</li>
+    <li>Retrofitting, reconditioning and modification work</li>
+    <li>Annual Maintenance Contract (AMC)</li>
+    <li>Fixture preventive maintenance</li>
+    <li>Hydraulic pumps, cylinders and ball screws<small>Sales and repairs</small></li>
+  </ul>
+  <p style="margin-top:14px;color:var(--mute)">All services are available for CNC, VMC, HMC, SPM, grinding, hobbing, shaping and shaving machines.</p>
+  <h3 style="margin:26px 0 10px;font-size:26px">Trusted by</h3>
+  <div class="clients" id="clients"></div>
+</div></section>
+
+<section id="report">
+  <h2>Report a breakdown</h2>
+  <form id="f">
+    <div class="row">
+      <div><label for="company">Company name *</label><input id="company" required autocomplete="organization"></div>
+      <div><label for="contact_name">Your name *</label><input id="contact_name" required autocomplete="name"></div>
+    </div>
+    <div class="row">
+      <div><label for="phone">Mobile number *</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" required autocomplete="tel"></div>
+      <div><label for="machine_type">Machine type *</label>
+        <select id="machine_type" required><option value="">Select...</option><option>CNC</option><option>VMC</option><option>HMC</option><option>SPM</option><option>Grinding</option><option>Hobbing</option><option>Shaping / Shaving</option><option>Hydraulic system</option><option>Other</option></select></div>
+    </div>
+    <label for="machine_details">Machine make / model / ID</label><input id="machine_details" placeholder="e.g. Mazak VCN-530, Machine No. 7">
+    <label for="problem">What is the problem? *</label><textarea id="problem" required placeholder="Error code, noise, leak, what stopped, when it started..."></textarea>
+    <label for="urgency">How urgent?</label>
+    <select id="urgency"><option value="normal">Normal</option><option value="high">High - production affected</option><option value="line_stopped">Line stopped</option></select>
+    <label for="address">Plant address / landmark</label><input id="address" autocomplete="street-address">
+    <div class="loc"><button type="button" id="locBtn">Use my current location</button><span id="locTxt">Needed so we can send the nearest technician.</span></div>
+    <p style="margin-top:20px"><button class="btn main" id="sendBtn" type="submit">Send to technician team</button></p>
+    <div class="msg" id="fmsg" role="status"></div>
+  </form>
+</section>
+
+<section id="track" class="band" style="max-width:none"><div style="max-width:720px;margin:auto">
+  <h2>Track a request</h2>
+  <form id="tf" class="row">
+    <div><label for="tcode">Request code</label><input id="tcode" placeholder="TES-1A2B3C" required></div>
+    <div><label for="tphone">Mobile number</label><input id="tphone" inputmode="numeric" maxlength="10" required></div>
+    <div><button class="btn main" type="submit">Check status</button></div>
+  </form>
+  <div class="msg" id="tmsg" role="status"></div>
+</div></section>
+
+<footer>Trinity Engineering Solutions, Pune · 9604959673 · trinityengg79@gmail.com</footer>
+<nav class="bar"><a href="tel:9604959673">Call us</a><a class="go" href="#report">Report breakdown</a></nav>
+
+<script src="app.js"></script>
+</body>
+</html>

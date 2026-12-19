@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technician - Trinity</title><link rel="stylesheet" href="style.css">
+<style>.job{border:2px solid var(--navy);border-radius:8px;padding:14px;margin:14px 0}.job.new{border-color:var(--yellow);background:#fffbea}
+.job h3{font-size:24px}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acts .btn{padding:11px 16px;font-size:16px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--sky);font-weight:600;font-size:14px}</style></head>
+<body>
+<header class="top"><div class="brand">TECHNICIAN</div><a href="#" id="out" hidden>Log out</a></header>
+<section id="login">
+  <h2>Log in</h2>
+  <label for="p">Mobile number</label><input id="p" inputmode="numeric" maxlength="10">
+  <label for="pin">4-digit PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4">
+  <p><button class="btn main" id="go">Log in</button></p><div class="msg" id="lmsg"></div>
+</section>
+<section id="home" hidden>
+  <h2 id="nm"></h2>
+  <p><span class="pill" id="st"></span> <button class="btn main" id="tog" style="padding:8px 14px;font-size:15px"></button></p>
+  <p id="gps" style="color:var(--mute);font-size:14px"></p>
+  <h3 style="font-size:28px">Your jobs</h3><div id="jobs"></div>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token=localStorage.getItem('tok'),status='off_duty',timer;
+const api=async(u,b)=>{const r=await fetch(u,{method:b?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:b?JSON.stringify(b):undefined});
+  if(r.status===401){logout();throw 0}const d=await r.json();if(!r.ok)alert(d.error);return d};
+function logout(){localStorage.removeItem('tok');token=null;clearInterval(timer);$('login').hidden=false;$('home').hidden=true;$('out').hidden=true}
+$('out').onclick=e=>{e.preventDefault();logout()};
+$('go').onclick=async()=>{const r=await fetch('/api/tech/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('p').value,pin:$('pin').value})});
+  const d=await r.json();if(!r.ok){$('lmsg').className='msg err';$('lmsg').textContent=d.error;return}token=d.token;localStorage.setItem('tok',token);start()};
+function sendLoc(){navigator.geolocation.getCurrentPosition(p=>{api('/api/tech/location',{lat:p.coords.latitude,lng:p.coords.longitude});$('gps').textContent='Location shared with dispatch ✓'},
+  ()=>{$('gps').textContent='Turn on location so you can receive nearby jobs.'},{enableHighAccuracy:true,timeout:15000})}
+$('tog').onclick=async()=>{await api('/api/tech/status',{status:status==='available'?'off_duty':'available'});load()};
+const NEXT={accepted:['on_the_way','I am on the way'],on_the_way:['in_progress','Start repair'],in_progress:['completed','Mark completed']};
+async function load(){
+  const d=await api('/api/tech/me');status=d.status;$('nm').textContent=d.name;
+  $('st').textContent={available:'Available',busy:'On a job',off_duty:'Off duty'}[status];
+  $('tog').hidden=status==='busy';$('tog').textContent=status==='available'?'Go off duty':'Go available';
+  $('jobs').innerHTML=d.jobs.length?d.jobs.map(j=>`<div class="job ${j.status==='assigned'?'new':''}">
+    <span class="pill">${esc(j.status.replace('_',' '))}</span> ${j.urgency==='line_stopped'?'<span class="pill" style="background:#fbe9e7">Line stopped</span>':''}
+    <h3>${esc(j.company)}</h3><div>${esc(j.machine_type)} ${esc(j.machine_details)}</div><p>${esc(j.problem)}</p>
+    <div>${esc(j.contact_name)} · <a href="tel:${esc(j.phone)}">${esc(j.phone)}</a></div><div>${esc(j.address)}</div>
+    <div class="acts">
+    ${j.lat!=null?`<a class="btn main" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${j.lat},${j.lng}">Navigate</a>`:''}
+    ${j.status==='assigned'?`<button class="btn main" data-r="accept" data-id="${j.id}">Accept</button><button class="btn" style="background:#ddd" data-r="decline" data-id="${j.id}">Decline</button>`
+      :`<button class="btn main" data-u="${NEXT[j.status][0]}" data-id="${j.id}">${NEXT[j.status][1]}</button>`}
+    </div></div>`).join(''):'<p style="color:var(--mute)">No active jobs. Stay available and keep location on.</p>';
+}
+$('jobs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.r)await api(`/api/tech/jobs/${b.dataset.id}/respond`,{action:b.dataset.r});
+  if(b.dataset.u){const notes=b.dataset.u==='completed'?prompt('Work done / notes (optional)')||'':'';await api(`/api/tech/jobs/${b.dataset.id}/update`,{status:b.dataset.u,notes})}
+  load()};
+function start(){$('login').hidden=true;$('home').hidden=false;$('out').hidden=false;load();sendLoc();clearInterval(timer);let n=0;timer=setInterval(()=>{load();if(++n%3===0)sendLoc()},10000)}
+if(token)start();
+</script></body></html>

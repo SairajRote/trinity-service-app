@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch - Trinity</title><link rel="stylesheet" href="style.css">
+<style>table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:var(--sky)}.wrap{overflow-x:auto}section{max-width:1100px}</style></head>
+<body><header class="top"><div class="brand">DISPATCH DESK</div></header>
+<section>
+  <label for="key">Admin key</label><input id="key" type="password" style="max-width:260px"> <button class="btn main" id="go" style="margin-top:8px">Load</button>
+  <div id="app" hidden>
+    <h2 style="margin-top:28px">Technicians</h2><div class="wrap"><table id="tt"></table></div>
+    <form id="af" class="row" style="margin-top:12px;max-width:640px"><input id="an" placeholder="Name" required><input id="ap" placeholder="10-digit phone" maxlength="10" required><input id="apin" placeholder="4-digit PIN" maxlength="4" required><button class="btn main">Add technician</button></form>
+    <h2 style="margin-top:28px">Tickets</h2><div class="wrap"><table id="kt"></table></div>
+  </div>
+</section>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=()=>({'Content-Type':'application/json','x-admin-key':$('key').value});let techs=[];
+async function load(){const r=await fetch('/api/admin/overview',{headers:H()});if(!r.ok){alert('Wrong admin key');return}
+  const d=await r.json();techs=d.technicians;$('app').hidden=false;
+  $('tt').innerHTML='<tr><th>Name</th><th>Phone</th><th>Status</th><th>Last location</th></tr>'+techs.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.phone)}</td><td>${esc(t.status)}</td><td>${t.lat?esc(t.lat.toFixed(4)+', '+t.lng.toFixed(4))+' ('+esc(t.location_at||'seed')+' UTC)':'-'}</td></tr>`).join('');
+  $('kt').innerHTML='<tr><th>Code</th><th>Company</th><th>Machine / problem</th><th>Urgency</th><th>Status</th><th>Technician</th><th>Assign</th></tr>'+d.tickets.map(t=>`<tr>
+   <td>${esc(t.code)}<br>${esc(t.created_at)}</td><td>${esc(t.company)}<br>${esc(t.contact_name)} ${esc(t.phone)}</td><td>${esc(t.machine_type)}: ${esc(t.problem)}</td>
+   <td>${esc(t.urgency)}</td><td>${esc(t.status)}</td><td>${esc(t.tech_name||'-')}</td>
+   <td>${t.status==='completed'?'':`<select data-id="${t.id}"><option value="">Assign...</option>${techs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select>`}</td></tr>`).join('')}
+$('go').onclick=()=>{load();setInterval(load,15000)};
+$('kt').onchange=async e=>{if(!e.target.value)return;await fetch(`/api/admin/tickets/${e.target.dataset.id}/assign`,{method:'POST',headers:H(),body:JSON.stringify({technician_id:e.target.value})});load()};
+$('af').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/admin/technicians',{method:'POST',headers:H(),body:JSON.stringify({name:$('an').value,phone:$('ap').value,pin:$('apin').value})});
+  const d=await r.json();if(!r.ok)alert(d.error);else{e.target.reset();load()}};
+</script></body></html>
